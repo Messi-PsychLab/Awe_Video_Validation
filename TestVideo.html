@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视频播放测试</title>
+<style>
+body{max-width:850px;margin:24px auto;padding:0 16px;font:16px system-ui;color:#19252c}video{width:100%;max-height:65vh;object-fit:contain;background:black}select,button{font:inherit;padding:10px;margin:8px 0}button{cursor:pointer}
+</style>
+<h1>视频播放测试</h1>
+<label for="clips">选择素材</label>
+<select id="clips"></select>
+<button id="play" disabled>加载并播放</button>
+<video id="video" playsinline controls preload="none"></video>
+<p id="state" role="status">正在读取素材清单…</p>
+<script>
+const clips=document.querySelector('#clips'),video=document.querySelector('#video'),
+play=document.querySelector('#play'),state=document.querySelector('#state');
+fetch('./stimuli.json').then(response=>{
+  if(!response.ok)throw Error();
+  return response.json();
+}).then(rows=>{
+  for(const row of rows)clips.add(new Option(row.id+' '+row.filename,row.url));
+  play.disabled=!rows.length;
+  state.textContent='选择一段视频后点击播放。';
+}).catch(()=>state.textContent='无法读取素材清单。');
+play.onclick=()=>{
+  if(video.src!==clips.value)video.src=clips.value;
+  video.muted=false;
+  video.play().catch(()=>state.textContent='无法播放。请检查视频地址和浏览器支持。');
+};
+video.onplaying=()=>state.textContent='正在播放 · '+video.videoWidth+' × '+video.videoHeight;
+video.onwaiting=()=>state.textContent='正在缓冲…';
+video.onended=()=>state.textContent='播放完毕';
+</script>
+</html>
