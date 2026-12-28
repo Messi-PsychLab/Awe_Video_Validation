@@ -1,0 +1,21 @@
+﻿id,filename,condition,duration_s,bytes,resolution,video_codec,audio_codec,url
+V01,Awe_8.mp4,High Awe,60.21,76815916,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_8.mp4
+V02,Awe_9.mp4,High Awe,60.21,76897177,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_9.mp4
+V03,Awe_10.mp4,High Awe,60.21,76827412,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_10.mp4
+V04,Awe_11.mp4,High Awe,60.21,76891702,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_11.mp4
+V05,Awe_12.mp4,High Awe,60.21,77026380,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_12.mp4
+V06,Awe_13.mp4,High Awe,60.21,77013490,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_13.mp4
+V07,Awe_14.mp4,High Awe,60.21,76882850,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_14.mp4
+V08,Awe_15.mp4,High Awe,60.21,76879655,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_15.mp4
+V09,Awe_16.mp4,High Awe,60.21,76607332,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_16.mp4
+V10,Awe_17.mp4,High Awe,60.21,76848707,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_17.mp4
+V11,Neu_8.mp4,Low Awe,60.21,76944901,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_8.mp4
+V12,Neu_9.mp4,Low Awe,60.21,76494897,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_9.mp4
+V13,Neu_10.mp4,Low Awe,60.21,76518139,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_10.mp4
+V14,Neu_11.mp4,Low Awe,60.21,76682923,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_11.mp4
+V15,Neu_12.mp4,Low Awe,60.21,76765820,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_12.mp4
+V16,Neu_13.mp4,Low Awe,60.21,76796212,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_13.mp4
+V17,Neu_14.mp4,Low Awe,60.21,76653052,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_14.mp4
+V18,Neu_15.mp4,Low Awe,60.21,76840479,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_15.mp4
+V19,Neu_16.mp4,Low Awe,60.21,76384136,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_16.mp4
+V20,Neu_17.mp4,Low Awe,60.21,76679842,1920x1080,avc1,mp4a,https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_17.mp4
