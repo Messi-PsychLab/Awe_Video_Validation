@@ -1,0 +1,222 @@
+[
+  {
+    "id": "V01",
+    "filename": "Awe_8.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 76815916,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_8.mp4"
+  },
+  {
+    "id": "V02",
+    "filename": "Awe_9.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 76897177,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_9.mp4"
+  },
+  {
+    "id": "V03",
+    "filename": "Awe_10.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 76827412,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_10.mp4"
+  },
+  {
+    "id": "V04",
+    "filename": "Awe_11.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 76891702,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_11.mp4"
+  },
+  {
+    "id": "V05",
+    "filename": "Awe_12.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 77026380,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_12.mp4"
+  },
+  {
+    "id": "V06",
+    "filename": "Awe_13.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 77013490,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_13.mp4"
+  },
+  {
+    "id": "V07",
+    "filename": "Awe_14.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 76882850,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_14.mp4"
+  },
+  {
+    "id": "V08",
+    "filename": "Awe_15.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 76879655,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_15.mp4"
+  },
+  {
+    "id": "V09",
+    "filename": "Awe_16.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 76607332,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_16.mp4"
+  },
+  {
+    "id": "V10",
+    "filename": "Awe_17.mp4",
+    "condition": "High Awe",
+    "duration_s": 60.21,
+    "bytes": 76848707,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Awe_17.mp4"
+  },
+  {
+    "id": "V11",
+    "filename": "Neu_8.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76944901,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_8.mp4"
+  },
+  {
+    "id": "V12",
+    "filename": "Neu_9.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76494897,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_9.mp4"
+  },
+  {
+    "id": "V13",
+    "filename": "Neu_10.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76518139,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_10.mp4"
+  },
+  {
+    "id": "V14",
+    "filename": "Neu_11.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76682923,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_11.mp4"
+  },
+  {
+    "id": "V15",
+    "filename": "Neu_12.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76765820,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_12.mp4"
+  },
+  {
+    "id": "V16",
+    "filename": "Neu_13.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76796212,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_13.mp4"
+  },
+  {
+    "id": "V17",
+    "filename": "Neu_14.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76653052,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_14.mp4"
+  },
+  {
+    "id": "V18",
+    "filename": "Neu_15.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76840479,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_15.mp4"
+  },
+  {
+    "id": "V19",
+    "filename": "Neu_16.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76384136,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_16.mp4"
+  },
+  {
+    "id": "V20",
+    "filename": "Neu_17.mp4",
+    "condition": "Low Awe",
+    "duration_s": 60.21,
+    "bytes": 76679842,
+    "resolution": "1920x1080",
+    "video_codec": "avc1",
+    "audio_codec": "mp4a",
+    "url": "https://github.com/psychleo/Awe_Video_Validation/releases/download/stimuli-v1/Neu_17.mp4"
+  }
+]
