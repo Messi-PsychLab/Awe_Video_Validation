@@ -1,5 +1,6 @@
 'use strict';
 let VIDEO_CATALOG;
+const experimentEntry=document.currentScript.dataset.entry==='exp_PC.js'?'exp_PC.js':'exp.js';
 (async () => {
   try {
     const response = await fetch(CONFIG.manifest);
@@ -13,7 +14,7 @@ let VIDEO_CATALOG;
       return { id, condition: row.condition, url: row.url };
     });
     const script = document.createElement('script');
-    script.src = 'exp.js';
+    script.src = experimentEntry;
     script.onerror = () => showStartupError('实验程序加载失败。');
     document.body.append(script);
   } catch (error) {
