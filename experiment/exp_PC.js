@@ -1,9 +1,8 @@
 'use strict';
 
 // 电脑版播放区域的最大尺寸，单位为 CSS 像素。
-const Video_Wid = 720;
-const Video_Hig = 405;
-
+const Video_Wid = 782;
+const Video_Hig = 440;
 const root=document.getElementById('experiment');
 const fullscreenHost=document.documentElement;
 const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
