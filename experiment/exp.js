@@ -89,16 +89,68 @@ function demographics(d,done){
     state.profile={age:Number(d.querySelector('#age').value),sex:d.querySelector('#sex').value,college:d.querySelector('#college').value,alipay:a,ua:navigator.userAgent};
     if(persist())done();};
 }
+// Keep at most one prepared element. Reusing it preserves any buffered bytes.
+let preparedVideo=null;
+function prepareVideo(item){
+  if(!item||document.hidden)return;
+  const video=document.createElement('video');
+  video.playsInline=true;
+  video.setAttribute('webkit-playsinline','');
+  video.preload='metadata';
+  video.src=item.src;
+  preparedVideo={src:item.src,video};
+}
 function videoStage(i){return screen((d,done)=>{
   const item=state.order[i];
-  d.innerHTML='<div class="video-stage"><video playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback"></video><div class="video-overlay"><p id="video-hint">第 '+(i+1)+' / 20 段 · 请确认已戴好耳机</p><button id="start-video">开始播放</button></div></div>';
-  const v=d.querySelector('video'),overlay=d.querySelector('.video-overlay'),btn=d.querySelector('#start-video'),hint=d.querySelector('#video-hint');
+  d.innerHTML='<div class="video-stage"><div class="video-overlay"><p id="video-hint" role="status">第 '+(i+1)+' / 20 段 · 请确认已戴好耳机</p><button id="start-video">开始播放</button></div></div>';
+  const stage=d.querySelector('.video-stage'),overlay=d.querySelector('.video-overlay'),btn=d.querySelector('#start-video'),hint=d.querySelector('#video-hint');
+  const warm=preparedVideo;
+  preparedVideo=null;
+  if(warm&&warm.src!==item.src){warm.video.removeAttribute('src');warm.video.load();}
+  const v=warm?.src===item.src?warm.video:document.createElement('video');
+  v.preload='metadata';
+  v.setAttribute('webkit-playsinline','');
+  v.setAttribute('disablepictureinpicture','');
+  v.setAttribute('disableremoteplayback','');
+  v.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback');
+  v.tabIndex=-1;
+  stage.prepend(v);
   v.controls=false;
   v.removeAttribute('controls');
   v.playsInline=true;
   v.defaultPlaybackRate=1;
   v.playbackRate=1;
   let started=null,startWall=0,finished=false,bufferAt=null,bufferMs=0,bufferCount=0,seekCount=0,lastTime=0,correcting=false,needsReload=false;
+  let loadTimer,noticeTimer,waitingForPlayback=false,playGeneration=0;
+  const LOAD_TIMEOUT=20000;
+  function clearLoading(){
+    clearTimeout(loadTimer);
+    clearTimeout(noticeTimer);
+    waitingForPlayback=false;
+  }
+  function waitForPlayback(initial){
+    if(waitingForPlayback)return;
+    waitingForPlayback=true;
+    const showLoading=()=>{
+      if(!waitingForPlayback||document.hidden)return;
+      hint.textContent=initial?'正在加载视频，请稍候…':'视频正在缓冲，请稍候…';
+      btn.textContent='加载中';
+      btn.disabled=true;
+      overlay.hidden=false;
+    };
+    if(initial)showLoading();
+    else noticeTimer=setTimeout(showLoading,1500);
+    loadTimer=setTimeout(()=>{
+      if(!waitingForPlayback||finished)return;
+      if(document.hidden){clearLoading();v.pause();return;}
+      clearLoading();
+      ++playGeneration;
+      needsReload=true;
+      v.pause();
+      endBuffer();
+      prompt('重新加载','网络响应较慢。点击重试，本段将从头播放。');
+    },LOAD_TIMEOUT);
+  }
   const onFullscreenChange=()=>{
     if(!fullscreenElement()&&!needsReload&&!v.paused&&!v.ended){
       v.pause();
@@ -108,6 +160,7 @@ function videoStage(i){return screen((d,done)=>{
   document.addEventListener('fullscreenchange',onFullscreenChange);
   document.addEventListener('webkitfullscreenchange',onFullscreenChange);
   function releaseVideo(){
+    clearLoading();
     document.removeEventListener('fullscreenchange',onFullscreenChange);
     document.removeEventListener('webkitfullscreenchange',onFullscreenChange);
     v.removeAttribute('src');
@@ -117,10 +170,13 @@ function videoStage(i){return screen((d,done)=>{
   const prompt=(label,msg)=>{btn.textContent=label;hint.textContent=msg;btn.disabled=false;overlay.hidden=false;};
   const stopVis=visibilityTracker(()=>{if(!v.paused&&!v.ended)v.pause();});
   const endBuffer=()=>{if(bufferAt!==null){bufferMs+=performance.now()-bufferAt;bufferAt=null;}};
-  function buffering(){if(started&&!v.paused&&bufferAt===null){bufferAt=performance.now();bufferCount++;}}
-  v.addEventListener('waiting',buffering);v.addEventListener('stalled',buffering);
-  v.addEventListener('playing',()=>{endBuffer();if(document.hidden){v.pause();return;}if(!started){started=now();startWall=performance.now();}overlay.hidden=true;});
-  v.addEventListener('pause',()=>{endBuffer();if(!finished&&!v.ended&&!needsReload)prompt('继续播放','请保持页面在前台，点击继续观看。');});
+  v.addEventListener('waiting',()=>{
+    if(v.paused||v.ended||needsReload||finished)return;
+    if(started&&bufferAt===null){bufferAt=performance.now();bufferCount++;}
+    waitForPlayback(!started);
+  });
+  v.addEventListener('playing',()=>{clearLoading();endBuffer();if(document.hidden){v.pause();return;}if(!started){started=now();startWall=performance.now();}overlay.hidden=true;});
+  v.addEventListener('pause',()=>{clearLoading();endBuffer();if(!finished&&!v.ended&&!needsReload)prompt('继续播放','请保持页面在前台，点击继续观看。');});
   v.addEventListener('timeupdate',()=>{if(!v.seeking&&!correcting)lastTime=v.currentTime;});
   function restorePosition(){
     if(correcting||needsReload||finished||Math.abs(v.currentTime-lastTime)<0.04)return;
@@ -135,23 +191,36 @@ function videoStage(i){return screen((d,done)=>{
     if(v.defaultPlaybackRate!==1)v.defaultPlaybackRate=1;
     if(v.playbackRate!==1)v.playbackRate=1;
   });
-  v.addEventListener('error',()=>{endBuffer();needsReload=true;prompt('重新加载','视频加载失败。请检查网络后重试；此段将从头播放。');});
+  function loadError(){
+    clearLoading();
+    ++playGeneration;
+    endBuffer();
+    needsReload=true;
+    prompt('重新加载','视频加载失败。请检查网络后重试；此段将从头播放。');
+  }
+  v.addEventListener('error',loadError);
   btn.onclick=()=>{
-    if(needsReload){needsReload=false;started=null;lastTime=0;correcting=false;endBuffer();v.load();}
     if(document.hidden)return;
+    if(needsReload||v.error){needsReload=false;started=null;lastTime=0;correcting=false;endBuffer();v.load();}
     state.attempts[item.id]=(state.attempts[item.id]||0)+1;
     if(!persist())return;
-    btn.disabled=true;
-    overlay.hidden=true;
+    waitForPlayback(true);
+    const generation=++playGeneration;
     // Directly call play inside the click gesture for iOS and Android audio autoplay policies.
     v.defaultPlaybackRate=1;
     v.playbackRate=1;
     const p=v.play();
     requestExperimentFullscreen();
-    if(p&&p.catch)p.catch(()=>{if(!finished&&!needsReload)prompt('继续播放','未能开始播放，请再次点击。');});
+    if(p&&p.catch)p.catch(()=>{
+      if(generation!==playGeneration||finished||needsReload)return;
+      clearLoading();
+      if(v.error)loadError();
+      else prompt('继续播放','未能开始播放，请再次点击。');
+    });
   };
   v.addEventListener('ended',()=>{
     if(finished)return;
+    clearLoading();
     const played=Array.from({length:v.played.length},(_,j)=>v.played.end(j)-v.played.start(j)).reduce((a,b)=>a+b,0);
     if(!started||!Number.isFinite(v.duration)||played<v.duration*.97){needsReload=true;prompt('重新播放','未检测到完整播放，请重新观看本段。');return;}
     finished=true;endBuffer();const vis=stopVis();
@@ -159,8 +228,9 @@ function videoStage(i){return screen((d,done)=>{
     if(!persist()){finished=false;prompt('保存并继续','请确认本机存储可用，再点击继续。');btn.onclick=()=>{if(persist())releaseVideo();};return;}
     releaseVideo();
   });
-  d.querySelector('.video-stage').oncontextmenu=e=>e.preventDefault();
-  v.src=item.src;
+  stage.oncontextmenu=e=>e.preventDefault();
+  if(!v.getAttribute('src'))v.src=item.src;
+  else if(v.error)loadError();
 });}
 function ratingStage(i){return screen((d,done)=>{
   const item=state.order[i];const pending=state.pending;
@@ -169,6 +239,7 @@ function ratingStage(i){return screen((d,done)=>{
   d.innerHTML='<section class="screen"><p class="progress">第 '+(i+1)+' / 20 段</p><h1>此刻的真实感受</h1><p class="muted">请评价观看刚才短片后，此刻感受到的程度。</p>'+
     CONFIG.items.map(x=>'<div class="rating unanswered" data-key="'+x.key+'"><div class="rating-head"><strong>'+escapeHTML(x.label)+'</strong><span class="value" aria-live="polite">未评分</span></div><input type="range" min="0" max="100" step="1" value="50" aria-label="'+escapeHTML(x.label)+'"><div class="anchors"><span>0 · '+escapeHTML(x.min)+'</span><span>100 · '+escapeHTML(x.max)+'</span></div></div>').join('')+
     '<p id="remaining" class="muted">请完成所有评分（0/5）。</p><button class="primary" id="next" hidden>下一页</button></section>';
+  prepareVideo(state.order[i+1]);
   d.querySelectorAll('.rating').forEach(el=>{
     const key=el.dataset.key,r=el.querySelector('input');
     function answer(){answers[key]=Number(r.value);el.classList.remove('unanswered');el.querySelector('.value').textContent=r.value;
