@@ -3,6 +3,7 @@
 // 电脑版播放区域的最大尺寸，单位为 CSS 像素。
 const Video_Wid = 782;
 const Video_Hig = 440;
+const START_BUFFER_SECONDS = 8;
 const root=document.getElementById('experiment');
 const fullscreenHost=document.documentElement;
 const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -112,7 +113,7 @@ function videoStage(i){return screen((d,done)=>{
   preparedVideo=null;
   if(warm&&warm.src!==item.src){warm.video.removeAttribute('src');warm.video.load();}
   const v=warm?.src===item.src?warm.video:document.createElement('video');
-  v.preload='metadata';
+  v.preload='auto';
   v.setAttribute('webkit-playsinline','');
   v.setAttribute('disablepictureinpicture','');
   v.setAttribute('disableremoteplayback','');
@@ -127,6 +128,36 @@ function videoStage(i){return screen((d,done)=>{
   let started=null,startWall=0,finished=false,bufferAt=null,bufferMs=0,bufferCount=0,seekCount=0,lastTime=0,correcting=false,needsReload=false;
   let loadTimer,noticeTimer,waitingForPlayback=false,playGeneration=0;
   const LOAD_TIMEOUT=20000;
+  let startupTimer;
+  function stopStartupBuffer(){
+    clearInterval(startupTimer);
+    startupTimer=undefined;
+  }
+  function prepareStart(){
+    stopStartupBuffer();
+    btn.textContent='准备中';
+    btn.disabled=true;
+    overlay.hidden=false;
+    hint.textContent='正在准备视频，请稍候…';
+    const deadline=performance.now()+LOAD_TIMEOUT;
+    function check(){
+      if(v.error){loadError();return;}
+      const target=Number.isFinite(v.duration)&&v.duration>0
+        ?Math.min(START_BUFFER_SECONDS,v.duration):START_BUFFER_SECONDS;
+      const ranges=v.buffered;
+      const bufferedFromStart=ranges.length&&ranges.start(0)<=0.05?ranges.end(0):0;
+      if(v.readyState>=2&&bufferedFromStart+0.001>=target){
+        stopStartupBuffer();
+        prompt('开始播放','第 '+(i+1)+' / 20 段 · 视频已准备好');
+      }else if(performance.now()>=deadline){
+        stopStartupBuffer();
+        needsReload=true;
+        prompt('重新加载','起播缓冲尚未完成。请检查网络，点击重试。');
+      }
+    }
+    startupTimer=setInterval(check,200);
+    check();
+  }
   function clearLoading(){
     clearTimeout(loadTimer);
     clearTimeout(noticeTimer);
@@ -164,6 +195,7 @@ function videoStage(i){return screen((d,done)=>{
   document.addEventListener('fullscreenchange',onFullscreenChange);
   document.addEventListener('webkitfullscreenchange',onFullscreenChange);
   function releaseVideo(){
+    stopStartupBuffer();
     clearLoading();
     document.removeEventListener('fullscreenchange',onFullscreenChange);
     document.removeEventListener('webkitfullscreenchange',onFullscreenChange);
@@ -196,6 +228,7 @@ function videoStage(i){return screen((d,done)=>{
     if(v.playbackRate!==1)v.playbackRate=1;
   });
   function loadError(){
+    stopStartupBuffer();
     clearLoading();
     ++playGeneration;
     endBuffer();
@@ -205,7 +238,16 @@ function videoStage(i){return screen((d,done)=>{
   v.addEventListener('error',loadError);
   btn.onclick=()=>{
     if(document.hidden)return;
-    if(needsReload||v.error){needsReload=false;started=null;lastTime=0;correcting=false;endBuffer();v.load();}
+    if(needsReload||v.error){
+      needsReload=false;
+      started=null;
+      lastTime=0;
+      correcting=false;
+      endBuffer();
+      v.load();
+      prepareStart();
+      return;
+    }
     state.attempts[item.id]=(state.attempts[item.id]||0)+1;
     if(!persist())return;
     waitForPlayback(true);
@@ -234,7 +276,7 @@ function videoStage(i){return screen((d,done)=>{
   });
   stage.oncontextmenu=e=>e.preventDefault();
   if(!v.getAttribute('src'))v.src=item.src;
-  else if(v.error)loadError();
+  prepareStart();
 });}
 function ratingStage(i){return screen((d,done)=>{
   const item=state.order[i];const pending=state.pending;
