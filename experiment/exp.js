@@ -1,5 +1,33 @@
 'use strict';
 const root=document.getElementById('experiment');
+const fullscreenHost=document.documentElement;
+const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+// Request element fullscreen only. Native video fullscreen can expose iOS controls.
+function applyFullscreenFallback(){
+  root.classList.toggle('experiment-viewport',!fullscreenElement());
+}
+function requestExperimentFullscreen(){
+  if(fullscreenElement()||document.hidden)return;
+  const request=fullscreenHost.requestFullscreen||fullscreenHost.webkitRequestFullscreen;
+  if(!request||document.fullscreenEnabled===false||document.webkitFullscreenEnabled===false){
+    applyFullscreenFallback();
+    return;
+  }
+  try{
+    // This must run directly inside an intentional button press.
+    Promise.resolve(request.call(fullscreenHost)).catch(applyFullscreenFallback);
+  }catch{
+    applyFullscreenFallback();
+  }
+}
+const fullscreenStyle=document.createElement('style');
+fullscreenStyle.textContent=
+  '#experiment.experiment-viewport{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);width:auto;min-height:0;overflow:auto;overscroll-behavior:contain}'+
+  '#experiment.experiment-viewport .jspsych-content-wrapper{min-height:100%}'+
+  '.video-stage video{pointer-events:none;user-select:none;-webkit-touch-callout:none}';
+document.head.append(fullscreenStyle);
+document.addEventListener('fullscreenchange',applyFullscreenFallback);
+document.addEventListener('webkitfullscreenchange',applyFullscreenFallback);
 let state;
 try{
   const key=STORE_KEY+':test';localStorage.setItem(key,'1');localStorage.removeItem(key);
@@ -29,7 +57,12 @@ function intro(d,done){
     '<p class="muted">建议使用手机系统浏览器（iPhone Safari、Android Chrome等），保持同一台设备、同一浏览器，不使用无痕模式。</p>'+
     '<button id="next" class="primary">'+(existing?'继续实验 / 下载数据':'开始准备')+'</button>'+
     (existing?'<button id="backup" class="secondary">下载目前的实验数据（'+state.rows.length+'段）</button>':'')+'</section>';
-  finishButton(d,done);const backup=d.querySelector('#backup');if(backup)backup.onclick=()=>exportData(state);
+  d.querySelector('#next').onclick=()=>{
+    applyFullscreenFallback();
+    requestExperimentFullscreen();
+    done();
+  };
+  const backup=d.querySelector('#backup');if(backup)backup.onclick=()=>exportData(state);
 }
 function instructions(d,done){
   d.innerHTML='<section class="screen"><h1>实验操作指南</h1><ul>'+
@@ -60,7 +93,27 @@ function videoStage(i){return screen((d,done)=>{
   const item=state.order[i];
   d.innerHTML='<div class="video-stage"><video playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback"></video><div class="video-overlay"><p id="video-hint">第 '+(i+1)+' / 20 段 · 请确认已戴好耳机</p><button id="start-video">开始播放</button></div></div>';
   const v=d.querySelector('video'),overlay=d.querySelector('.video-overlay'),btn=d.querySelector('#start-video'),hint=d.querySelector('#video-hint');
+  v.controls=false;
+  v.removeAttribute('controls');
+  v.playsInline=true;
+  v.defaultPlaybackRate=1;
+  v.playbackRate=1;
   let started=null,startWall=0,finished=false,bufferAt=null,bufferMs=0,bufferCount=0,seekCount=0,lastTime=0,correcting=false,needsReload=false;
+  const onFullscreenChange=()=>{
+    if(!fullscreenElement()&&!needsReload&&!v.paused&&!v.ended){
+      v.pause();
+      prompt('继续播放','已退出系统全屏。点击继续观看。');
+    }
+  };
+  document.addEventListener('fullscreenchange',onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange',onFullscreenChange);
+  function releaseVideo(){
+    document.removeEventListener('fullscreenchange',onFullscreenChange);
+    document.removeEventListener('webkitfullscreenchange',onFullscreenChange);
+    v.removeAttribute('src');
+    v.load();
+    done();
+  }
   const prompt=(label,msg)=>{btn.textContent=label;hint.textContent=msg;btn.disabled=false;overlay.hidden=false;};
   const stopVis=visibilityTracker(()=>{if(!v.paused&&!v.ended)v.pause();});
   const endBuffer=()=>{if(bufferAt!==null){bufferMs+=performance.now()-bufferAt;bufferAt=null;}};
@@ -69,9 +122,19 @@ function videoStage(i){return screen((d,done)=>{
   v.addEventListener('playing',()=>{endBuffer();if(document.hidden){v.pause();return;}if(!started){started=now();startWall=performance.now();}overlay.hidden=true;});
   v.addEventListener('pause',()=>{endBuffer();if(!finished&&!v.ended&&!needsReload)prompt('继续播放','请保持页面在前台，点击继续观看。');});
   v.addEventListener('timeupdate',()=>{if(!v.seeking&&!correcting)lastTime=v.currentTime;});
-  v.addEventListener('seeking',()=>{if(correcting)return; if(Math.abs(v.currentTime-lastTime)>1){seekCount++;correcting=true;try{v.currentTime=lastTime;}catch(e){correcting=false;}}});
+  function restorePosition(){
+    if(correcting||needsReload||finished||Math.abs(v.currentTime-lastTime)<0.04)return;
+    seekCount++;
+    correcting=true;
+    try{v.currentTime=lastTime;}
+    catch{correcting=false;}
+  }
+  v.addEventListener('seeking',restorePosition);
   v.addEventListener('seeked',()=>{correcting=false;});
-  v.addEventListener('ratechange',()=>{if(v.playbackRate!==1){v.playbackRate=1;}});
+  v.addEventListener('ratechange',()=>{
+    if(v.defaultPlaybackRate!==1)v.defaultPlaybackRate=1;
+    if(v.playbackRate!==1)v.playbackRate=1;
+  });
   v.addEventListener('error',()=>{endBuffer();needsReload=true;prompt('重新加载','视频加载失败。请检查网络后重试；此段将从头播放。');});
   btn.onclick=()=>{
     if(needsReload){needsReload=false;started=null;lastTime=0;correcting=false;endBuffer();v.load();}
@@ -81,7 +144,11 @@ function videoStage(i){return screen((d,done)=>{
     btn.disabled=true;
     overlay.hidden=true;
     // Directly call play inside the click gesture for iOS and Android audio autoplay policies.
-    const p=v.play();if(p&&p.catch)p.catch(()=>{if(!finished&&!needsReload)prompt('继续播放','未能开始播放，请再次点击。');});
+    v.defaultPlaybackRate=1;
+    v.playbackRate=1;
+    const p=v.play();
+    requestExperimentFullscreen();
+    if(p&&p.catch)p.catch(()=>{if(!finished&&!needsReload)prompt('继续播放','未能开始播放，请再次点击。');});
   };
   v.addEventListener('ended',()=>{
     if(finished)return;
@@ -89,8 +156,8 @@ function videoStage(i){return screen((d,done)=>{
     if(!started||!Number.isFinite(v.duration)||played<v.duration*.97){needsReload=true;prompt('重新播放','未检测到完整播放，请重新观看本段。');return;}
     finished=true;endBuffer();const vis=stopVis();
     state.pending={video_id:item.id,video_started_at:started,video_ended_at:now(),video_duration_s:seconds(v.duration),played_s:seconds(played),playback_wall_s:seconds((performance.now()-startWall)/1000),hidden_count:vis.count,hidden_s:vis.seconds,buffer_count:bufferCount,buffer_s:seconds(bufferMs/1000),playback_attempts:state.attempts[item.id],seek_count:seekCount};
-    if(!persist()){finished=false;prompt('保存并继续','请确认本机存储可用，再点击继续。');btn.onclick=()=>{if(persist()){v.removeAttribute('src');v.load();done();}};return;}
-    v.removeAttribute('src');v.load();done();
+    if(!persist()){finished=false;prompt('保存并继续','请确认本机存储可用，再点击继续。');btn.onclick=()=>{if(persist())releaseVideo();};return;}
+    releaseVideo();
   });
   d.querySelector('.video-stage').oncontextmenu=e=>e.preventDefault();
   v.src=item.src;
